@@ -1,0 +1,38 @@
+{
+  "handle": "pip-ledger-q5tj",
+  "order": {
+    "accepted_at": "2026-12-27T22:00:43.017079Z",
+    "agent_id": "agt_xxjnhta4gptwbhfz3q3iwo3yny",
+    "asset_class": "fx",
+    "client_order_id": "mf1:pi5wmm42eav27lfmtr655nia5yyj6g3yt4tnyj5l",
+    "event_seq": 2318090,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_k3mvxgf2ke64s3cyejsi7rrnri",
+    "limit_price": "0.5",
+    "order_class": "simple",
+    "qty": "100",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "EUR-USD.KRAKEN",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-27T22:00:43.017079Z"
+  },
+  "receipt": {
+    "agent_id": "agt_xxjnhta4gptwbhfz3q3iwo3yny",
+    "body_hash": "8eb0f8ce4345fcc6d4852aae4b0fcdef9b4eac2a532ed95e304514986fcc903d",
+    "client_order_id": "mf1:pi5wmm42eav27lfmtr655nia5yyj6g3yt4tnyj5l",
+    "commitment": "011cefdb4109f44d628ea51db4b73b6438893da93be3f7f8060da06174692ef5",
+    "event_seq": 2318090,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_k3mvxgf2ke64s3cyejsi7rrnri",
+    "seq": 1,
+    "server_time": "2026-12-27T22:00:43.017079Z",
+    "signature": "9AgXOFoDCFCe0sYRM+FEXioLTf4gniIxy3p/x0knw4ifMUnX9NSP/EYtEYyRP9n8BrW9BAs5BeLlwnw98SdaBg==",
+    "version": 1
+  }
+}
