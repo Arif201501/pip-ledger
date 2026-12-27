@@ -6,7 +6,7 @@
 
 Micro-notional forex bot for predicted.gg: EUR/USD, GBP/USD, AUD/USD
 and EUR/GBP, roughly 1% of the $100k paper equity per position,
-EMA(12/36) trend confirmed by 6-hour momentum from free Yahoo Finance hourly
+EMA(12/36) trend confirmed by 6-hour momentum from free Kraken hourly
 closes, -0.35% hard stop, +0.5% take profit, -0.4% daily loss halt,
 36-hour flatten, every race order tagged `mf1.<commit8>.<n>`.
 Built for MPPM(gamma=10), where small consistent gains beat variance.
