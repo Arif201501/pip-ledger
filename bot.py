@@ -7,7 +7,7 @@ equity, stops are tight, profits are taken early, new entries halt
 after a small daily loss, and stale positions are flattened.
 
 Pairs: EUR/USD, GBP/USD, AUD/USD (Kraken venue) and EUR/GBP
-(Massive FX). Signals come from free Kraken public hourly closes:
+(Massive FX). Signals come from free Yahoo Finance hourly closes:
 EMA(12) vs EMA(36) trend confirmed by 6-hour momentum, with a
 no-chase guard when price is stretched far from the slow EMA.
 Every race order is tagged mf1.<commit8>.<n> (RACE_COMMIT8 env =
@@ -24,12 +24,12 @@ import urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.predicted.gg"
-# symbol -> (Kraken OHLC pair for signal closes, order qty in base units)
+# symbol -> (Yahoo chart symbol for signal closes, qty in base units)
 PAIRS = {
-    "EUR-USD.KRAKEN": ("EURUSD", 1000),      # ~$1,070 at 1.07
-    "GBP-USD.KRAKEN": ("GBPUSD", 800),       # ~$1,020 at 1.28
-    "AUD-USD.KRAKEN": ("AUDUSD", 1500),      # ~$975 at 0.65
-    "EUR-GBP.MASSIVE_FX": ("EURGBP", 1000),  # ~GBP 840
+    "EUR-USD.KRAKEN": ("EURUSD=X", 1000),      # ~$1,070 at 1.07
+    "GBP-USD.KRAKEN": ("GBPUSD=X", 800),       # ~$1,020 at 1.28
+    "AUD-USD.KRAKEN": ("AUDUSD=X", 1500),      # ~$975 at 0.65
+    "EUR-GBP.MASSIVE_FX": ("EURGBP=X", 1000),  # ~GBP 840
 }
 STOP = -0.0035            # hard stop per position
 TAKE = 0.005              # take profit per position
@@ -80,16 +80,28 @@ def call(key, method, path, body=None):
     raise RuntimeError(f"{method} {path} failed after retries: {last!r}")
 
 
-def hourly_closes(kraken_pair, count=72):
-    url = ("https://api.kraken.com/0/public/OHLC?pair=%s&interval=60"
-           % kraken_pair)
-    req = urllib.request.Request(url, headers={"User-Agent": "pip-ledger"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        payload = json.load(resp)
-    if payload.get("error"):
-        raise RuntimeError(f"kraken {kraken_pair}: {payload['error']}")
-    series = next(v for k, v in payload["result"].items() if k != "last")
-    return [float(row[4]) for row in series[-count:]]
+def hourly_closes(yahoo_symbol, count=72):
+    """Hourly closes from Yahoo Finance chart API (free, no key),
+    with one retry; null bars (weekend gaps) are dropped."""
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s"
+           "?interval=60m&range=5d" % yahoo_symbol)
+    last = None
+    for attempt in range(3):
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "Mozilla/5.0 pip-ledger"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                payload = json.load(resp)
+            result = payload["chart"]["result"][0]
+            closes = [float(c) for c in
+                      result["indicators"]["quote"][0]["close"] if c]
+            if len(closes) >= 40:
+                return closes[-count:]
+            raise RuntimeError(f"yahoo {yahoo_symbol}: {len(closes)} closes")
+        except Exception as exc:
+            last = exc
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"yahoo {yahoo_symbol} failed: {last!r}")
 
 
 def ema(values, span):
@@ -207,10 +219,10 @@ def tick(key, state):
 
     entered = False
     momentum = {}
-    for symbol, (kraken_pair, qty) in PAIRS.items():
+    for symbol, (yahoo_symbol, qty) in PAIRS.items():
         pos = held.get(symbol)
         try:
-            closes = hourly_closes(kraken_pair)
+            closes = hourly_closes(yahoo_symbol)
             sig = signal(closes)
             momentum[symbol] = closes[-1] / closes[-7] - 1.0
         except Exception as exc:
